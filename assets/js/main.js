@@ -225,8 +225,8 @@ const wishlistData = [
     title: "鬼地方",
     author: "陳思宏",
     category: "文學小說",
-    subcategory: "情感治癒",
-    tags: ["文學小說", "情感治癒", "台灣家族文學"],
+    subcategory: "恐怖靈異",
+    tags: ["文學小說", "恐怖靈異", "台灣家族文學"],
     note: "以彰化永靖與中元節為背景的家族群像故事，窺見故鄉與親情背後的秘密。",
     cover: "https://im2.book.com.tw/image/getImage?h=348&i=https%3A%2F%2Fwww.books.com.tw%2Fimg%2F001%2F084%2F14%2F0010841455.jpg&v=5fbf91c3k&w=348",
     fallbackCover: "https://diz36nn4q02zr.cloudfront.net/webapi/imagesV3/Original/SalePage/8360163/0/638464139341000000?v=1"
