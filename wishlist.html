@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>待讀書單 · Julie 的閱讀書櫃</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="site-logo">
+        <span class="logo-icon">📖</span>
+        <span>Julie 的閱讀書櫃</span>
+      </a>
+      <nav>
+        <ul class="site-nav">
+          <li><a href="index.html">首頁總覽</a></li>
+          <li><a href="index.html#latest">最新心得</a></li>
+          <li><a href="index.html#categories">主題分類</a></li>
+          <li><a href="wishlist.html" class="active" aria-current="page">待讀書單</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="wishlist-section" aria-labelledby="wishlist-title">
+      <div class="wishlist-header-row">
+        <h1 id="wishlist-title" class="underline-handdrawn">📕 待讀書單</h1>
+
+        <div class="wishlist-picker-bar">
+          <label for="wishlist-style-select">想讀風格</label>
+          <select id="wishlist-style-select" class="handdrawn-select">
+            <option value="ALL">不限風格（全部待讀）</option>
+          </select>
+          <button type="button" id="pick-next-book-btn" class="btn-handdrawn btn-primary">
+            <span>🔖</span>
+            <span>下一本讀什麼</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="wishlist-category-filters" class="subcategory-tabs" role="group" aria-label="待讀主分類"></div>
+      <div id="wishlist-subcategory-filters" class="subcategory-tabs" role="group" aria-label="待讀子分類" hidden></div>
+      <p id="wishlist-count" class="wishlist-count" role="status"></p>
+      <div id="wishlist-grid" class="wishlist-grid"></div>
+    </section>
+  </main>
+
+  <div id="pick-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="下一本讀什麼推薦小卡">
+    <div class="modal-card">
+      <div class="washi-tape tape-yellow"></div>
+      <button type="button" id="modal-close-btn" class="modal-close-btn" aria-label="關閉推薦視窗">✕</button>
+      <div id="pick-modal-body"></div>
+      <div class="modal-actions">
+        <div id="pick-modal-library-action" class="modal-library-action"></div>
+        <button type="button" id="modal-reroll-btn" class="btn-handdrawn btn-primary">🎲 再抽一本</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p class="footer-quote">「書卷多情似故人，晨昏憂樂每相親。」</p>
+    <p>© Julie 的閱讀書櫃 (Julie's Reading Bookshelf) · Hand-drawn Notebook Style</p>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

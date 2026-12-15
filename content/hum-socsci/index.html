@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>人文社科 · Julie 的閱讀書櫃</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-container">
+      <a href="../../index.html" class="site-logo">
+        <span class="logo-icon">📖</span>
+        <span>Julie 的閱讀書櫃</span>
+      </a>
+      <nav>
+        <ul class="site-nav">
+          <li><a href="../../index.html">← 返回首頁總覽</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb">
+      <a href="../../index.html">Julie 的閱讀書櫃首頁</a>
+      <span class="breadcrumb-separator">/</span>
+      <span>人文社科</span>
+    </nav>
+
+    <section class="hero-section" style="padding: 2rem 1.5rem; margin-bottom: 2.5rem;">
+      <div class="washi-tape tape-yellow"></div>
+      <h1 class="hero-title" style="font-size: 2rem;">🏛️ 人文社科 · Hum & SocSci</h1>
+      <!-- 規範：金句置於主標題正下方 -->
+      <p class="book-quote hero-quote">「審視歷史的深邃長河，方能在當下的喧囂中看清未來的輪廓。」</p>
+      <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.8rem;">
+        <a href="../../index.html?tag=歷史回眸" class="sticker-tag tag-blue">歷史回眸</a>
+        <a href="../../index.html?tag=哲學思辨" class="sticker-tag tag-orange">哲學思辨</a>
+        <a href="../../index.html?tag=社會觀察" class="sticker-tag tag-green">社會觀察</a>
+        <a href="../../index.html?tag=人類學" class="sticker-tag">人類學</a>
+        <a href="../../index.html?tag=人性探討" class="sticker-tag tag-green">人性探討</a>
+        <a href="../../index.html?tag=社會心理" class="sticker-tag tag-blue">社會心理</a>
+        <a href="../../index.html?tag=思維翻轉" class="sticker-tag tag-orange">思維翻轉</a>
+      </div>
+    </section>
+
+    <!-- 本分類書籍列表 -->
+    <section>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.35rem;" class="underline-handdrawn">分類收錄書目</h2>
+        <span id="hum-book-count" style="font-size: 0.9rem; color: var(--text-secondary);"></span>
+      </div>
+
+      <div id="hum-book-grid" class="book-grid"></div>
+    </section>
+
+    <div style="margin-top: 3rem; text-align: center;">
+      <a href="../../index.html" class="btn-handdrawn">← 返回書櫃總首頁</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-quote">「書卷多情似故人，晨昏憂樂每相親。」</p>
+    <p>© Julie 的閱讀書櫃 · Hand-drawn Notebook Style</p>
+  </footer>
+
+  <script src="../../assets/js/main.js"></script>
+</body>
+</html>

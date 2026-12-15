@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Julie 的閱讀書櫃 · Julie's Reading Bookshelf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="home-page">
+
+  <!-- 頂部手繪導覽列 -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="site-logo">
+        <span class="logo-icon">📖</span>
+        <span>Julie 的閱讀書櫃</span>
+      </a>
+      <nav>
+        <ul class="site-nav">
+          <li><a href="index.html" class="active">首頁總覽</a></li>
+          <li><a href="#latest">最新心得</a></li>
+          <li><a href="#categories">主題分類</a></li>
+          <li><a href="wishlist.html">待讀書單</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main class="container">
+
+    <!-- 首頁書櫃標題 -->
+    <section class="hero-section">
+      <h1 class="hero-title">
+        Julie 的閱讀書櫃
+        <span class="hero-title-english" lang="en">Julie's Reading Bookshelf</span>
+      </h1>
+      <!-- 規範：金句置於主標題正下方，比主標題小且為斜體次要顏色 -->
+      <p class="book-quote hero-quote">「在文字的森林裡緩慢漫步，與閃閃發光的靈魂不期而遇。」</p>
+      <p class="hero-description">
+        歡迎來到我的手帳閱讀筆記本，這裡紀錄著每一本親自讀過的書、精選金句與最真實的個人心得。
+      </p>
+    </section>
+
+    <!-- 最新閱讀心得 + 右上角閱讀數據統計並排 -->
+    <div class="latest-stats-layout">
+
+      <!-- 左側：最新閱讀心得與搜尋篩選工具 -->
+      <section id="latest" class="latest-main">
+        <div style="margin-bottom: 1.2rem;">
+          <h2 class="home-section-title">
+            <span>📌</span>
+            <span class="underline-handdrawn">最新閱讀心得</span>
+          </h2>
+          <p class="book-quote">近期翻閱的精彩讀物，留下最深刻的感動與啟發。</p>
+        </div>
+
+        <!-- 站內搜尋與 0～5 水平星等拉軸篩選 -->
+        <div class="filter-toolbar" aria-label="書櫃搜尋與星等篩選">
+          <div class="filter-group">
+            <label for="book-search-input" class="filter-label">
+              <span>🔍 站內搜尋</span>
+            </label>
+            <div class="search-input-wrap">
+              <span class="search-input-icon">🔎</span>
+              <input
+                type="search"
+                id="book-search-input"
+                class="handdrawn-input"
+                placeholder="輸入書名、作者或標籤關鍵字..."
+                autocomplete="off"
+              >
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">
+              <label for="rating-slider">⭐ 推薦星等</label>
+              <output id="rating-threshold-text" class="rating-threshold-badge" for="rating-slider">全部星等</output>
+            </div>
+            <fieldset id="rating-mode" class="rating-mode" aria-label="星等篩選模式">
+              <input type="radio" id="rating-mode-minimum" name="rating-mode" value="minimum" checked>
+              <label for="rating-mode-minimum">含以上</label>
+              <input type="radio" id="rating-mode-maximum" name="rating-mode" value="maximum">
+              <label for="rating-mode-maximum">含以下</label>
+              <input type="radio" id="rating-mode-exact" name="rating-mode" value="exact">
+              <label for="rating-mode-exact">僅限該星等</label>
+            </fieldset>
+            <div class="rating-slider-wrap">
+              <input
+                type="range"
+                id="rating-slider"
+                class="rating-range-input"
+                min="0"
+                max="5"
+                step="0.1"
+                value="0"
+                aria-describedby="rating-threshold-text"
+              >
+              <div class="rating-ticks">
+                <span>0★</span>
+                <span>1★</span>
+                <span>2★</span>
+                <span>3★</span>
+                <span>4★</span>
+                <span>5★</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 目前標籤 / 篩選提示列 -->
+        <div id="active-filter-bar" class="active-filter-bar" role="status" aria-live="polite">
+          <span id="active-filter-text" class="active-filter-text"></span>
+          <button type="button" id="clear-filter-btn" class="btn-handdrawn">顯示全部</button>
+        </div>
+
+        <!-- 書籍卡片網格（由 assets/js/main.js 動態渲染） -->
+        <div id="latest-book-grid" class="book-grid" style="margin-top: 1.2rem;"></div>
+      </section>
+
+      <!-- 右上角並排：「📊 閱讀數據」統計側欄 -->
+      <aside class="stats-sidebar" aria-label="閱讀數據統計">
+        <div class="washi-tape tape-green"></div>
+        <div class="stats-header">
+          <h2 class="stats-title">
+            <span>📊</span>
+            <span>閱讀數據</span>
+          </h2>
+          <span class="stats-caption">即時統計</span>
+        </div>
+
+        <div class="stats-total-box">
+          <span class="stats-total-label">累計完讀總本數</span>
+          <span id="stats-total-count" class="stats-total-number">0<small>本</small></span>
+        </div>
+
+        <div class="pie-chart-wrapper">
+          <div id="stats-pie-chart" class="pie-chart-circle" role="img" aria-label="各分類書籍數量圓餅圖">
+            <div class="pie-chart-hole">分類佔比</div>
+          </div>
+          <ul id="stats-legend" class="stats-legend"></ul>
+        </div>
+        <a id="wishlist" href="wishlist.html" class="stats-wishlist-link">查看待讀書單 →</a>
+      </aside>
+
+    </div>
+
+    <!-- 5 大書籍主題分類總覽選單 -->
+    <section id="categories" style="margin-bottom: 3.5rem;">
+      <div style="margin-bottom: 1.5rem;">
+        <h2 class="home-section-title">
+          <span>🏷️</span>
+          <span class="underline-handdrawn">5 大書籍主題分類</span>
+        </h2>
+        <p class="book-quote">「知識如同百寶箱，按圖索驥便能找到心中嚮往的答案。」</p>
+      </div>
+
+      <div class="category-grid">
+
+        <!-- 1. 文學小說 -->
+        <a href="content/lit-fiction/index.html" class="category-card">
+          <span class="category-icon">📚</span>
+          <span class="category-name">文學小說</span>
+          <span class="category-count" data-category-count="文學小說" data-base-desc="懸疑推理 · 情感治癒 · 奇幻科幻 · 恐怖靈異">懸疑推理 · 情感治癒 · 奇幻科幻 · 恐怖靈異</span>
+        </a>
+
+        <!-- 2. 心理勵志 -->
+        <a href="content/psych-selfhelp/index.html" class="category-card">
+          <span class="category-icon">🌱</span>
+          <span class="category-name">心理勵志</span>
+          <span class="category-count" data-category-count="心理勵志" data-base-desc="個人成長 · 習慣養成 · 情緒管理">個人成長 · 習慣養成 · 情緒管理</span>
+        </a>
+
+        <!-- 3. 商業理財 -->
+        <a href="content/bus-finance/index.html" class="category-card">
+          <span class="category-icon">📈</span>
+          <span class="category-name">商業理財</span>
+          <span class="category-count" data-category-count="商業理財" data-base-desc="投資理財 · 商業思維 · 財務自由">投資理財 · 商業思維 · 財務自由</span>
+        </a>
+
+        <!-- 4. 人文社科 -->
+        <a href="content/hum-socsci/index.html" class="category-card">
+          <span class="category-icon">🏛️</span>
+          <span class="category-name">人文社科</span>
+          <span class="category-count" data-category-count="人文社科" data-base-desc="歷史 · 哲學思辨 · 社會觀察">歷史 · 哲學思辨 · 社會觀察</span>
+        </a>
+
+        <!-- 5. 電腦資訊 -->
+        <a href="content/comp-info/index.html" class="category-card">
+          <span class="category-icon">💻</span>
+          <span class="category-name">電腦資訊</span>
+          <span class="category-count" data-category-count="電腦資訊" data-base-desc="程式開發 · 軟體架構 · AI 技術">程式開發 · 軟體架構 · AI 技術</span>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- 手帳便籤隨筆區塊 -->
+    <section class="sticky-note">
+      <div class="washi-tape tape-yellow"></div>
+      <h3 class="home-section-title">
+        <span>📝</span>
+        <span>關於這個書櫃</span>
+      </h3>
+      <p>
+        希望這份筆記能為同在尋找好書的你，點亮一盞溫暖的閱讀夜燈。
+      </p>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="site-footer">
+    <p class="footer-quote">「書卷多情似故人，晨昏憂樂每相親。」</p>
+    <p>© Julie 的閱讀書櫃 (Julie's Reading Bookshelf) · Hand-drawn Notebook Style</p>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

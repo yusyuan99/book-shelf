@@ -1,0 +1,1503 @@
+/* ==========================================================================
+   Julie 的閱讀書櫃 (Julie's Reading Bookshelf)
+   視覺定位：暖米色紙面、墨棕文字與獨立書店排版
+   ========================================================================== */
+
+/* 引入 Google Fonts 文青手寫字型：LXGW WenKai TC (霞鶩文楷) 與 Caveat (英文手寫) */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=LXGW+WenKai+TC:wght@300;400;700&display=swap');
+
+/* --------------------------------------------------------------------------
+   1. CSS 變數定義 (Design Tokens)
+   -------------------------------------------------------------------------- */
+:root {
+  /* 背景與紙張色彩 */
+  --bg-primary: #F7F4EE;             /* 暖米色手帳紙主背景 */
+  --bg-secondary: #FFFDF9;           /* 拍立得/卡片底色 */
+  --bg-paper-light: #FBF7EE;         /* 手帳紙張淺色 */
+  --bg-sticky-yellow: #F4EDDC;
+  --bg-sticky-pink: #F1E7E1;
+  --bg-sticky-green: #E7EADD;
+  --bg-sticky-blue: #E5EBEB;
+
+  /* 文字與線條色彩 (避免過於強烈之高對比純黑) */
+  --text-main: #3D352E;              /* 深棕色主文字 */
+  --text-secondary: #6A5F54;         /* 次要棕灰文字 */
+  --text-muted: #766B60;
+  --line-main: #C4B7A8;
+  --line-light: #D9CFC0;
+
+  /* 重點強調色 (莫蘭迪色系) */
+  --accent-orange: #965C48;          /* 陶土棕 */
+  --accent-yellow-marker: #EEE5CF;   /* 淡麥色 */
+  --accent-green: #656E56;           /* 灰橄欖綠 */
+  --accent-blue: #3D5A80;
+  --accent-amber: #956A38;
+
+  /* 字型設定：優先套用文青手寫字型 */
+  --font-base: "LXGW WenKai TC", "Caveat", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", cursive, sans-serif;
+  --font-heading: "LXGW WenKai TC", "Caveat", "PingFang TC", cursive, sans-serif;
+  --font-handwriting: "Caveat", "LXGW WenKai TC", cursive, sans-serif;
+
+  /* 手繪不規則圓角與邊框 */
+  --radius-handdrawn: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --radius-handdrawn-subtle: 12px;
+  --radius-sticker: 999px;
+  --border-handdrawn: 1px solid var(--line-main);
+  --border-sketchy: 1px solid var(--line-main);
+
+  /* 陰影效果 */
+  --shadow-polaroid: 0 5px 16px rgba(61, 53, 46, 0.045);
+  --shadow-hover: 0 7px 20px rgba(61, 53, 46, 0.09);
+  --shadow-sticker: 0 2px 5px rgba(61, 53, 46, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   2. 全域基礎重設 (Reset & Base)
+   -------------------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-base);
+  color: var(--text-main);
+  background-color: var(--bg-primary);
+  line-height: 1.75;
+  min-height: 100vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: all 0.2s ease-in-out;
+}
+
+a:hover {
+  color: var(--accent-orange);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   3. 手繪劃線與排版輔助 (Typography & Markers)
+   -------------------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+}
+
+/* 螢光黃劃線效果 */
+.highlight, mark {
+  background: linear-gradient(120deg, var(--accent-yellow-marker) 0%, #FFEF9F 100%);
+  padding: 0.15em 0.4em;
+  border-radius: 4px 6px 3px 5px;
+  color: var(--text-main);
+  font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* 手繪底線 */
+.underline-handdrawn {
+  position: relative;
+  display: inline-block;
+}
+
+.underline-handdrawn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-color: var(--line-main);
+}
+
+/* --------------------------------------------------------------------------
+   4. 規範特定元件：標題正下方金句樣式 (Book Quote Below Title)
+   規範要求：置於主標題正下方，採用比主標題較小的字體與斜體/次要顏色呈現
+   -------------------------------------------------------------------------- */
+.book-quote,
+.quote-subtitle {
+  display: block;
+  font-size: 0.9em;
+  opacity: 0.85;
+  font-style: italic;
+  color: var(--text-secondary);
+  margin-top: 0.35rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+  position: relative;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--accent-green);
+}
+
+/* 包含書名群組時的緊湊金句 */
+.title-group {
+  margin-bottom: 1rem;
+}
+
+.title-group .book-title {
+  margin-bottom: 0.2rem;
+}
+
+.title-group .book-quote {
+  margin-top: 0.2rem;
+  margin-bottom: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. 規範特定元件：1-5 星評分標籤 (Star Rating Component)
+   -------------------------------------------------------------------------- */
+.star-rating,
+.rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--accent-amber);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  user-select: none;
+}
+
+.star-rating .star-fill {
+  color: var(--accent-amber);
+}
+
+.star-rating .star-empty {
+  color: #D6CCC2;
+}
+
+.star-rating .rating-number {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-left: 0.3rem;
+  font-style: normal;
+}
+
+/* --------------------------------------------------------------------------
+   6. 拍立得造型書籍封面卡片 (Polaroid Card)
+   -------------------------------------------------------------------------- */
+.polaroid-card {
+  background-color: var(--bg-secondary);
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 14px 14px 24px 14px; /* 拍立得底部加寬留白 */
+  box-shadow: var(--shadow-polaroid);
+  position: relative;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-clip: padding-box;
+}
+
+.polaroid-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* 拍立得封面照片區 */
+.polaroid-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background-color: #EDE8DE;
+  overflow: hidden;
+  border: 1px solid var(--line-light);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.polaroid-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 拍立得下方圖說與元資料 */
+.polaroid-caption {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.polaroid-caption .book-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.35;
+}
+
+.polaroid-caption .book-author {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.polaroid-caption .btn-handdrawn {
+  font-size: 0.85rem;
+}
+
+/* --------------------------------------------------------------------------
+   7. 標籤 (Tags)
+   -------------------------------------------------------------------------- */
+.washi-tape {
+  display: none;
+}
+
+/* 貼紙標籤 (Sticker Tags) - 支援可點擊篩選動效 */
+.sticker-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-base);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background-color: var(--bg-sticky-yellow);
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-sticker);
+  padding: 0.22rem 0.68rem;
+  box-shadow: var(--shadow-sticker);
+  user-select: none;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.sticker-tag:hover,
+.sticker-tag:focus-visible {
+  color: var(--text-main);
+  transform: translateY(-2px) rotate(-1deg);
+  box-shadow: var(--shadow-sticker);
+  filter: brightness(0.98);
+  outline-offset: 2px;
+}
+
+.sticker-tag:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 1px 1px 0 rgba(61, 53, 46, 0.2);
+}
+
+.sticker-tag.tag-orange {
+  background-color: #F0E1D7;
+}
+
+.sticker-tag.tag-green {
+  background-color: var(--bg-sticky-green);
+}
+
+.sticker-tag.tag-pink {
+  background-color: var(--bg-sticky-pink);
+}
+
+.sticker-tag.tag-blue {
+  background-color: var(--bg-sticky-blue);
+}
+
+.sticker-tag.tag-purple {
+  background-color: #EEE8F0;
+}
+
+/* --------------------------------------------------------------------------
+   8. 便籤紙與筆記區塊 (Sticky Notes & Notebook Blocks)
+   -------------------------------------------------------------------------- */
+.sticky-note {
+  background-color: var(--bg-sticky-yellow);
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-polaroid);
+  position: relative;
+  margin: 1.5rem 0;
+}
+
+.sticky-note.note-pink {
+  background-color: var(--bg-sticky-pink);
+}
+
+.sticky-note.note-green {
+  background-color: var(--bg-sticky-green);
+}
+
+.sticky-note.note-blue {
+  background-color: var(--bg-sticky-blue);
+}
+
+/* 筆記內頁橫線效果 */
+.lined-paper {
+  background-color: #FFFFFF;
+  border: var(--border-handdrawn);
+  border-radius: 12px;
+  padding: 2rem;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 27px,
+    var(--line-light) 28px
+  );
+  line-height: 28px;
+  box-shadow: var(--shadow-polaroid);
+}
+
+/* --------------------------------------------------------------------------
+   9. 按鈕與互動元件 (Buttons & Interactive)
+   -------------------------------------------------------------------------- */
+.btn-handdrawn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: var(--font-base);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background-color: #FFFFFF;
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 0.5rem 1.25rem;
+  box-shadow: var(--shadow-sticker);
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+
+.btn-handdrawn:hover {
+  background-color: var(--accent-yellow-marker);
+  transform: translate(-1px, -2px);
+  box-shadow: 3px 5px 0 rgba(61, 53, 46, 0.2);
+}
+
+.btn-handdrawn:active {
+  transform: translate(1px, 2px);
+  box-shadow: 1px 1px 0 rgba(61, 53, 46, 0.2);
+}
+
+.btn-handdrawn.btn-primary {
+  background-color: var(--accent-green);
+  color: #FFFFFF;
+}
+
+.btn-handdrawn.btn-primary:hover {
+  background-color: #515943;
+  color: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+   10. 頁首與導覽列 (Header & Navigation)
+   -------------------------------------------------------------------------- */
+.site-header {
+  background-color: var(--bg-primary);
+  border-bottom: var(--border-handdrawn);
+  padding: 1.2rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.site-logo {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.site-logo .logo-icon {
+  font-size: 1.6rem;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  list-style: none;
+}
+
+.site-nav a {
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+}
+
+.site-nav a:hover,
+.site-nav a.active {
+  color: var(--accent-green);
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+
+/* --------------------------------------------------------------------------
+   11. 主要內容排版與容器 (Containers & Layouts)
+   -------------------------------------------------------------------------- */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  width: 100%;
+}
+
+/* 首頁橫幅 (Hero Banner) */
+.hero-section {
+  margin: 0 0 2.5rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 0;
+  border-bottom: var(--border-handdrawn);
+}
+
+.hero-title {
+  font-size: clamp(2rem, 5vw, 3.65rem);
+  font-weight: 700;
+  margin-bottom: 0.85rem;
+}
+
+.hero-title-english {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-handwriting);
+  font-size: clamp(1.4rem, 3vw, 2.25rem);
+  font-weight: 400;
+  color: var(--accent-green);
+}
+
+.hero-quote {
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--text-secondary);
+  opacity: 0.9;
+  max-width: 650px;
+  margin: 0 0 1rem;
+}
+
+.hero-description {
+  max-width: 42rem;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+}
+
+/* 網格系統 (Card Grids) */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 2rem 1.75rem;
+  margin: 2rem 0;
+}
+
+/* 分類導覽卡片網格 */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: 1.2rem;
+  margin: 2rem 0;
+}
+
+.category-card {
+  background-color: #FFFFFF;
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  box-shadow: var(--shadow-sticker);
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.category-card:hover {
+  background-color: var(--bg-sticky-yellow);
+  transform: translateY(-4px) rotate(-1deg);
+  box-shadow: var(--shadow-hover);
+}
+
+.category-card .category-icon {
+  font-size: 2rem;
+}
+
+.category-card .category-name {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.category-card .category-count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   12. 書籍單頁詳情樣式 (Book Detail Layout)
+   -------------------------------------------------------------------------- */
+.book-detail-wrapper {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 3rem;
+  background-color: #FFFFFF;
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 2.5rem;
+  box-shadow: var(--shadow-polaroid);
+  position: relative;
+  margin-top: 1rem;
+}
+
+.book-detail-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.book-meta-list {
+  list-style: none;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  background-color: var(--bg-paper-light);
+  border-radius: 8px;
+  border: 1px dashed var(--text-secondary);
+}
+
+.book-meta-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.book-meta-label {
+  color: var(--text-secondary);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.book-meta-value {
+  font-weight: 700;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.book-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+}
+
+.book-detail-content .main-title {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 0.3rem;
+}
+
+.section-block {
+  border-top: 1.5px dashed var(--line-light);
+  padding-top: 1.25rem;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 麵包屑導覽 */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-separator {
+  opacity: 0.6;
+}
+
+/* --------------------------------------------------------------------------
+   13. 首頁互動區塊：最新心得與閱讀數據並排、篩選工具列、待讀書單、抽書彈窗
+   -------------------------------------------------------------------------- */
+.latest-stats-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 315px;
+  gap: 2.2rem;
+  align-items: start;
+  margin-bottom: 3.5rem;
+}
+
+.latest-main {
+  min-width: 0;
+}
+
+/* 右上角「📊 閱讀數據」統計側欄 */
+.stats-sidebar {
+  background-color: transparent;
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 1.5rem 1.35rem;
+  position: relative;
+}
+
+.stats-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1.5px dashed var(--line-light);
+}
+
+.stats-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stats-total-box {
+  background-color: var(--bg-sticky-green);
+  border: var(--border-handdrawn);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 1.2rem;
+}
+
+.stats-total-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.stats-total-number {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--accent-orange);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.stats-total-number small {
+  font-size: 0.85rem;
+  color: var(--text-main);
+  margin-left: 0.2rem;
+}
+
+.pie-chart-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pie-chart-circle {
+  width: min(148px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--line-main);
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.pie-chart-circle:hover {
+  transform: scale(1.03);
+}
+
+.pie-chart-hole {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background-color: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.stats-legend {
+  width: 100%;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.stats-legend li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.75rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 8px;
+  background-color: var(--bg-paper-light);
+}
+
+.legend-left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+}
+
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-main);
+  flex-shrink: 0;
+}
+
+.legend-count {
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.stats-wishlist-link {
+  display: block;
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  border-top: var(--border-handdrawn);
+  color: var(--accent-green);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* 站內搜尋與 0～5 水平星等拉軸工具列 */
+.filter-toolbar {
+  background-color: var(--bg-secondary);
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 1.15rem 1.35rem;
+  box-shadow: var(--shadow-sticker);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem 1.5rem;
+  align-items: start;
+  margin-bottom: 1.25rem;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.filter-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-icon {
+  position: absolute;
+  left: 0.8rem;
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.handdrawn-input {
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-base);
+  font-size: 0.92rem;
+  color: var(--text-main);
+  background-color: var(--bg-paper-light);
+  border: 1.5px solid var(--text-main);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem 0.5rem 2.2rem;
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.handdrawn-input:focus {
+  outline: none;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.2);
+}
+
+.rating-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.rating-mode {
+  position: relative;
+  align-self: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.2rem;
+  border: var(--border-handdrawn);
+  border-radius: 1.25rem;
+  background-color: var(--bg-paper-light);
+  font-size: 0.85em;
+}
+
+.rating-mode input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.rating-mode label {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rating-mode input:checked + label {
+  background-color: var(--accent-green);
+  color: #fff;
+}
+
+.rating-mode input:focus-visible + label {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 2px;
+}
+
+.rating-threshold-badge {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-green);
+  background-color: var(--bg-sticky-yellow);
+  padding: 0.12rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(61, 53, 46, 0.25);
+}
+
+.rating-range-input {
+  width: 100%;
+  accent-color: var(--accent-green);
+  cursor: pointer;
+  height: 8px;
+}
+
+.rating-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  padding: 0 2px;
+}
+
+/* 標籤篩選提示列 */
+.active-filter-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  background-color: var(--accent-yellow-marker);
+  border: var(--border-handdrawn);
+  border-radius: 14px;
+  padding: 0.75rem 1.1rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sticker);
+}
+
+.active-filter-bar.is-visible {
+  display: flex;
+}
+
+.active-filter-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+/* 子分類篩選頁籤 (文學小說 4 大子分類) */
+.subcategory-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 1.2rem 0 1.8rem 0;
+  justify-content: flex-start;
+}
+
+.subtab-btn {
+  font-family: var(--font-base);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background-color: var(--bg-secondary);
+  border: 1.5px solid var(--text-main);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(61, 53, 46, 0.14);
+  transition: all 0.18s ease;
+}
+
+.subtab-btn:hover {
+  background-color: var(--bg-sticky-yellow);
+  transform: translateY(-2px);
+}
+
+.subtab-btn.active {
+  background-color: var(--accent-green);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 3px 3px 0 rgba(61, 53, 46, 0.22);
+}
+
+/* 空搜尋結果提示 */
+.empty-state-box {
+  grid-column: 1 / -1;
+  background-color: var(--bg-paper-light);
+  border: 1.5px dashed var(--text-secondary);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* 📕 待讀書單專區與 🔖 下一本讀什麼 */
+.wishlist-section {
+  margin-bottom: 3.5rem;
+}
+
+.wishlist-section .subcategory-tabs {
+  margin: 0 0 0.8rem;
+}
+
+.wishlist-section .subcategory-tabs[hidden] {
+  display: none;
+}
+
+.wishlist-count {
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+.wishlist-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.wishlist-picker-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  background-color: var(--bg-secondary);
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 0.65rem 1rem;
+  box-shadow: var(--shadow-sticker);
+}
+
+.handdrawn-select {
+  max-width: 100%;
+  font-family: var(--font-base);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background-color: var(--bg-paper-light);
+  border: 1.5px solid var(--text-main);
+  border-radius: 10px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 1.6rem;
+}
+
+.wishlist-card {
+  background-color: var(--bg-secondary);
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  padding: 1.15rem;
+  box-shadow: var(--shadow-polaroid);
+  position: relative;
+  display: flex;
+  gap: 1.1rem;
+  align-items: flex-start;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.wishlist-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.wishlist-cover {
+  width: 100px;
+  height: 140px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--text-main);
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #EDE8DE;
+  box-shadow: 2px 3px 0 rgba(61, 53, 46, 0.12);
+}
+
+.wishlist-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.wishlist-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  overflow-wrap: anywhere;
+}
+
+.wishlist-cover-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0.4rem;
+  background-color: #EDE8DE;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.wishlist-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.wishlist-author {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.wishlist-note {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  background-color: var(--bg-paper-light);
+  border-left: 3px solid var(--accent-green);
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  margin-top: 0.2rem;
+  line-height: 1.5;
+}
+
+.library-search-link {
+  align-self: flex-start;
+  border-radius: var(--radius-sticker);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--accent-green);
+  background-color: var(--bg-paper-light);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+}
+
+.modal-library-action:empty {
+  display: none;
+}
+
+/* 抽書推薦彈窗 (Notebook Modal Popup) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(61, 53, 46, 0.45);
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1.2rem;
+  overflow-y: auto;
+  z-index: 999;
+}
+
+.modal-overlay.is-open {
+  display: flex;
+  animation: modalFadeIn 0.2s ease;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-card {
+  background-color: var(--bg-secondary);
+  border: var(--border-handdrawn);
+  border-radius: var(--radius-handdrawn-subtle);
+  max-width: 460px;
+  width: 100%;
+  margin-block: auto;
+  padding: 2rem 1.6rem 1.6rem 1.6rem;
+  box-shadow: 0 18px 40px rgba(61, 53, 46, 0.25);
+  position: relative;
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: modalPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes modalPopIn {
+  from { transform: scale(0.92) translateY(10px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-main);
+  background-color: var(--bg-sticky-pink);
+  color: var(--text-main);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close-btn:hover {
+  background-color: var(--accent-orange);
+  color: #FFFFFF;
+}
+
+.modal-cover-frame {
+  width: 148px;
+  height: 205px;
+  margin: 0.75rem auto 1rem auto;
+  padding: 8px;
+  background-color: #FFFFFF;
+  border: 1.5px solid var(--text-main);
+  border-radius: 6px;
+  box-shadow: var(--shadow-polaroid);
+  transform: rotate(-1.5deg);
+}
+
+.modal-cover-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   14. 頁尾樣式 (Footer)
+   -------------------------------------------------------------------------- */
+.site-footer {
+  margin-top: auto;
+  border-top: var(--border-handdrawn);
+  background-color: var(--bg-paper-light);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.footer-quote {
+  font-style: italic;
+  margin-bottom: 0.6rem;
+  color: var(--text-main);
+}
+
+/* --------------------------------------------------------------------------
+   15. 首頁的閱讀字級與視窗寬度
+   -------------------------------------------------------------------------- */
+.home-page {
+  --home-gutter: clamp(1rem, 3vw, 3rem);
+  --home-content-max: 92rem;
+  font-size: clamp(1.0625rem, 0.98rem + 0.28vw, 1.25rem);
+}
+
+.home-page .site-header {
+  padding-inline: 0;
+}
+
+.home-page .header-container,
+.home-page .container {
+  width: 100%;
+  max-width: var(--home-content-max);
+  padding-inline: var(--home-gutter);
+}
+
+.home-page .site-nav a {
+  font-size: 0.95em;
+  white-space: nowrap;
+}
+
+.home-page .hero-title {
+  font-size: clamp(2.25rem, 1.65rem + 3vw, 4.25rem);
+}
+
+.home-page .hero-description {
+  font-size: 1em;
+}
+
+.home-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: clamp(1.5rem, 1.15rem + 1vw, 2.15rem);
+}
+
+.home-page .sticky-note .home-section-title {
+  font-size: 1.2em;
+  margin-bottom: 0.5rem;
+}
+
+.home-page .book-title,
+.home-page .category-name,
+.home-page .stats-title {
+  font-size: 1.15em;
+}
+
+.home-page .book-author,
+.home-page .book-quote,
+.home-page .category-count,
+.home-page .stats-legend,
+.home-page .stats-total-label,
+.home-page .polaroid-caption .btn-handdrawn,
+.home-page .active-filter-text {
+  font-size: 0.94em;
+}
+
+.home-page .hero-quote {
+  font-size: 1em;
+}
+
+.home-page .filter-label,
+.home-page .handdrawn-input {
+  font-size: 1em;
+}
+
+.home-page .rating-ticks,
+.home-page .rating-threshold-badge,
+.home-page .sticker-tag,
+.home-page .site-footer,
+.stats-caption {
+  font-size: 0.85em;
+}
+
+.stats-caption {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+@media (min-width: 961px) {
+  .home-page .latest-stats-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 26%);
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. 響應式佈局 (Responsive Design)
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .latest-stats-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .filter-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .book-detail-wrapper {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: 1.5rem;
+  }
+
+  .book-detail-sidebar {
+    width: min(100%, 320px);
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    padding: 0.85rem 1rem;
+  }
+
+  .header-container {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .site-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .container {
+    padding: 1.5rem 1rem;
+  }
+
+  .stats-sidebar,
+  .filter-toolbar,
+  .book-detail-wrapper {
+    padding: 1rem;
+  }
+
+  .handdrawn-input,
+  .handdrawn-select {
+    font-size: 1rem;
+    min-height: 44px;
+  }
+
+  .rating-range-input {
+    height: 32px;
+  }
+
+  .rating-mode label {
+    min-height: 44px;
+  }
+
+  .book-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .wishlist-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wishlist-picker-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .wishlist-picker-bar .btn-handdrawn {
+    min-height: 44px;
+  }
+
+  .wishlist-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .wishlist-info {
+    width: 100%;
+  }
+
+  .wishlist-info .sticker-tags-row {
+    justify-content: center;
+  }
+
+  .wishlist-info .library-search-link {
+    align-self: center;
+  }
+
+  .library-search-link {
+    min-height: 44px;
+  }
+
+  .book-detail-content .main-title {
+    font-size: 1.65rem;
+  }
+
+  .modal-overlay {
+    padding: 1rem;
+  }
+}
