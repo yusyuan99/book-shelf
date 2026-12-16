@@ -11,12 +11,29 @@ const LIBRARY_SEARCH_URL = "https://webpac.typl.gov.tw/search?searchField=TI&sea
    ========================================================================== */
 const booksData = [
   {
+    id: "zekkyo",
+    title: "絕叫",
+    author: "葉真中顯",
+    category: "文學小說",
+    subcategory: "懸疑推理",
+    tags: ["文學小說", "懸疑推理", "社會派推理", "人性探討"],
+    hasSpoilers: true,
+    rating: 4.6,
+    date: "2026-12-16",
+    quote: "所謂的絕叫，是發不出聲音的靈魂，在墜落深淵前最後一次拚盡全力的吶喊。",
+    cover: "https://www.booklife.com.tw/upload_files/fonlego-rwd/prodpic/D_06600034_v.jpg",
+    fallbackCover: "https://img.91app.com/webapi/imagesV3/Cropped/SalePage/11339723/0/639076249473170000?v=1",
+    url: "content/lit-fiction/Zekkyo.html",
+    tapeColor: "tape-yellow"
+  },
+  {
     id: "byakuyako",
     title: "白夜行",
     author: "東野圭吾",
     category: "文學小說",
     subcategory: "懸疑推理",
-    tags: ["文學小說", "懸疑推理", "社會派推理", "最新心得"],
+    tags: ["文學小說", "懸疑推理", "社會派推理", "人性探討"],
+    hasSpoilers: true,
     rating: 4.6,
     date: "2026-12-07",
     quote: "「我的新年願望是在白天走路，因為我的生活就像在白夜裡行走。」— 亮司",
@@ -76,7 +93,7 @@ const booksData = [
     author: "李美芮",
     category: "文學小說",
     subcategory: "奇幻科幻",
-    tags: ["文學小說", "奇幻科幻", "奇幻療癒", "夢境世界觀"],
+    tags: ["文學小說", "奇幻科幻", "奇幻療癒"],
     rating: 1.0,
     date: "2022-07-21",
     quote: "在睡著後才能造訪的神秘百貨公司，販售著各式各樣的夢境，也收集著做夢者的真實情緒。",
@@ -364,7 +381,6 @@ const TAG_COLOR_MAP = {
   "溫柔告別": "tag-green",
   "奇幻科幻": "tag-purple",
   "奇幻療癒": "tag-green",
-  "夢境世界觀": "tag-purple",
   "恐怖靈異": "tag-pink",
   "醫學懸疑": "tag-orange",
   "最新心得": "tag-orange",
@@ -417,7 +433,7 @@ function createTagLinkHTML(tag, rootPrefix = "") {
 function createBookCardHTML(book, rootPrefix = "") {
   const coverSrc = /^https?:\/\//i.test(book.cover) ? book.cover : `${rootPrefix}${book.cover}`;
   const onErrorAttr = book.fallbackCover
-    ? `onerror="this.src='${escapeHTML(book.fallbackCover)}'"`
+    ? `onerror="this.onerror=null; this.src='${escapeHTML(book.fallbackCover)}'"`
     : "";
   const bookUrl = rootPrefix ? book.url.replace(/^content\/[^/]+\//, "") : book.url;
 
@@ -436,6 +452,7 @@ function createBookCardHTML(book, rootPrefix = "") {
       <div class="polaroid-caption">
         <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.2rem;">
           ${tagsHTML}
+          ${book.hasSpoilers ? '<span class="sticker-tag tag-spoiler">⚠️ 含劇透</span>' : ""}
         </div>
         <div class="title-group">
           <h3 class="book-title">
